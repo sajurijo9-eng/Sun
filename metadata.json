@@ -1,0 +1,6 @@
+{
+  "name": "Solstice Rift",
+  "description": "A real-time 3D story-mode adventure game with four handcrafted chapters, branching dialogue choices, relic puzzles, multiple endings, and cloud save progress.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

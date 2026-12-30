@@ -1,0 +1,130 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened global primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStringList(val, maxLen) {
+      return val is list &&
+             val.size() <= maxLen &&
+             (val.size() == 0 || (val[0] is string && val[0].size() <= 64));
+    }
+
+    function isValidEnding(val) {
+      return val is string &&
+             val in ['', 'DAWN_RESTORED', 'CROWN_OF_EMBERS', 'QUIET_BALANCE'];
+    }
+
+    function isValidStorySave(data, expectedUid) {
+      return data.userId is string &&
+             data.userId == expectedUid &&
+             data.currentChapter is int && data.currentChapter >= 1 && data.currentChapter <= 4 &&
+             data.highestChapterUnlocked is int && data.highestChapterUnlocked >= 1 && data.highestChapterUnlocked <= 4 &&
+             data.shardsCollected is int && data.shardsCollected >= 0 && data.shardsCollected <= 12 &&
+             data.harmonyScore is int && data.harmonyScore >= 0 && data.harmonyScore <= 100 &&
+             data.ambitionScore is int && data.ambitionScore >= 0 && data.ambitionScore <= 100 &&
+             isValidStringList(data.relicsFound, 12) &&
+             isValidStringList(data.choicesMade, 16) &&
+             isValidStringList(data.endingsUnlocked, 6) &&
+             data.playTimeSeconds is int && data.playTimeSeconds >= 0 && data.playTimeSeconds <= 10000000 &&
+             data.audioMuted is bool &&
+             data.chapterComplete is bool &&
+             isValidEnding(data.lastEnding) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/saves/{saveId} {
+      // Per-user isolated reads (no resource.data reference in list to keep empty collections safe)
+      allow get: if isOwner(userId) && isValidId(saveId);
+      allow list: if isOwner(userId);
+
+      // CREATE: strictly require exact keyset, matching owner UID, valid schema, and server timestamps
+      allow create: if isOwner(userId) &&
+                       isValidId(saveId) &&
+                       incoming().keys().hasAll([
+                         'userId',
+                         'currentChapter',
+                         'highestChapterUnlocked',
+                         'shardsCollected',
+                         'harmonyScore',
+                         'ambitionScore',
+                         'relicsFound',
+                         'choicesMade',
+                         'endingsUnlocked',
+                         'playTimeSeconds',
+                         'audioMuted',
+                         'chapterComplete',
+                         'lastEnding',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId',
+                         'currentChapter',
+                         'highestChapterUnlocked',
+                         'shardsCollected',
+                         'harmonyScore',
+                         'ambitionScore',
+                         'relicsFound',
+                         'choicesMade',
+                         'endingsUnlocked',
+                         'playTimeSeconds',
+                         'audioMuted',
+                         'chapterComplete',
+                         'lastEnding',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       isValidStorySave(incoming(), userId);
+
+      // UPDATE: validation helper wraps block; userId and createdAt immutable; explicit affectedKeys allowlist
+      allow update: if isOwner(userId) &&
+                       isValidId(saveId) &&
+                       isValidStorySave(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'currentChapter',
+                         'highestChapterUnlocked',
+                         'shardsCollected',
+                         'harmonyScore',
+                         'ambitionScore',
+                         'relicsFound',
+                         'choicesMade',
+                         'endingsUnlocked',
+                         'playTimeSeconds',
+                         'audioMuted',
+                         'chapterComplete',
+                         'lastEnding',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(saveId);
+    }
+  }
+}

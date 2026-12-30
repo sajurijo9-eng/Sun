@@ -1,0 +1,96 @@
+{
+  "entities": {
+    "StorySave": {
+      "title": "StorySave",
+      "description": "Cloud-saved progress, choices, relics, alignment scores, and unlocked endings for a Solstice Rift story campaign slot.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this save slot."
+        },
+        "currentChapter": {
+          "type": "integer",
+          "description": "Active chapter number (1 to 4)."
+        },
+        "highestChapterUnlocked": {
+          "type": "integer",
+          "description": "Highest unlocked chapter for chapter select (1 to 4)."
+        },
+        "shardsCollected": {
+          "type": "integer",
+          "description": "Total sun shards gathered across the campaign (0 to 12)."
+        },
+        "harmonyScore": {
+          "type": "integer",
+          "description": "Dawn Harmony alignment score accumulated from compassionate choices (0 to 100)."
+        },
+        "ambitionScore": {
+          "type": "integer",
+          "description": "Rift Ambition alignment score accumulated from bold choices (0 to 100)."
+        },
+        "relicsFound": {
+          "type": "array",
+          "description": "Bounded list of discovered relic identifiers (max 12)."
+        },
+        "choicesMade": {
+          "type": "array",
+          "description": "Bounded list of story decision IDs taken across chapters (max 16)."
+        },
+        "endingsUnlocked": {
+          "type": "array",
+          "description": "Bounded list of unlocked ending identifiers (max 6)."
+        },
+        "playTimeSeconds": {
+          "type": "integer",
+          "description": "Cumulative story playtime in seconds."
+        },
+        "audioMuted": {
+          "type": "boolean",
+          "description": "Whether procedural audio synthesis is muted."
+        },
+        "chapterComplete": {
+          "type": "boolean",
+          "description": "Whether the current active chapter is complete."
+        },
+        "lastEnding": {
+          "type": "string",
+          "description": "Identifier of the most recently reached ending (or empty string)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "currentChapter",
+        "highestChapterUnlocked",
+        "shardsCollected",
+        "harmonyScore",
+        "ambitionScore",
+        "relicsFound",
+        "choicesMade",
+        "endingsUnlocked",
+        "playTimeSeconds",
+        "audioMuted",
+        "chapterComplete",
+        "lastEnding",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/saves/{saveId}": {
+      "schema": { "$ref": "#/entities/StorySave" },
+      "description": "Per-user isolated campaign save slots for Solstice Rift."
+    }
+  }
+}

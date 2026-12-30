@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Solstice Rift</string>
+    <string name="tagline">A four-chapter 3D journey beyond the shattered horizon.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="cloud_sync_label">Cloud Save Active</string>
+    <string name="continue_story">Continue Journey</string>
+    <string name="new_journey">New Journey</string>
+    <string name="chapters_label">Chapters</string>
+    <string name="codex_label">Relic Codex</string>
+    <string name="endings_label">Endings</string>
+    <string name="pause_label">Pause</string>
+    <string name="resume_label">Resume</string>
+    <string name="restart_chapter">Restart Chapter</string>
+    <string name="return_title">Title Screen</string>
+    <string name="interact_label">Interact</string>
+    <string name="talk_label">Speak</string>
+    <string name="pulse_label">Pulse</string>
+    <string name="jump_label">Jump</string>
+    <string name="mute_label">Mute Audio</string>
+    <string name="unmute_label">Enable Audio</string>
+    <string name="error_sign_in_cancelled">Sign-in was cancelled. Select an account to continue.</string>
+    <string name="auth_subtitle">Sign in to sync your chapters, choices, relics, and unlocked endings.</string>
+    <string name="content_desc_hero_art">Solstice Rift twilight canyon key art</string>
+    <string name="content_desc_observatory_art">Sunken Observatory glowing astrolabe art</string>
+    <string name="content_desc_portrait_lyra">Portrait of Lyra the Cartographer</string>
+    <string name="content_desc_portrait_oren">Portrait of Keeper Oren</string>
+    <string name="content_desc_pause">Pause game</string>
+    <string name="content_desc_audio">Toggle sound effects and music</string>
+    <string name="content_desc_codex">Open Relic Codex</string>
+</resources>
